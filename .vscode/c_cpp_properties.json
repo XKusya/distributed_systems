@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "name": "Open MPI (Docker)",
+      "includePath": [
+        "${workspaceFolder}/.vscode/mpi-include",
+        "${workspaceFolder}/src",
+        "${workspaceFolder}"
+      ],
+      "cppStandard": "c++11"
+    }
+  ],
+  "version": 4
+}

@@ -1,0 +1,6 @@
+/openmpi-*/
+/openmpi-*.tar.*
+/main
+/.agents/
+/.aws/
+/.codex/

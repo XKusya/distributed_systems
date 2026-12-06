@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "MPI: Поднять контейнер",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "up", "-d", "mpi"],
+      "hide": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "MPI: Обновить заголовки для IntelliSense",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "cp", "mpi:/opt/ompi-ulfm/include/.", ".vscode/mpi-include"],
+      "dependsOn": "MPI: Поднять контейнер",
+      "problemMatcher": []
+    },
+    {
+      "label": "MPI: Собрать проект",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "exec", "-T", "mpi", "make", "main"],
+      "dependsOn": "MPI: Поднять контейнер",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "MPI: Запустить main (16 процессов)",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "exec", "-T", "mpi", "mpirun", "-np", "16", "--map-by", ":OVERSUBSCRIBE", "--with-ft", "ulfm", "--allow-run-as-root", "./main"],
+      "dependsOn": "MPI: Поднять контейнер",
+      "problemMatcher": []
+    },
+    {
+      "label": "MPI: Собрать и запустить",
+      "dependsOrder": "sequence",
+      "dependsOn": ["MPI: Собрать проект", "MPI: Запустить main (16 процессов)"],
+      "problemMatcher": []
+    }
+  ]
+}
