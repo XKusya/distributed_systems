@@ -1,0 +1,42 @@
+#include "transport.hpp"
+
+MPITransport::MPITransport(MPI_Comm communicator)
+    : _communicator(communicator)
+{
+}
+
+void MPITransport::send_request(int dest_rank, CSRequestKey request_key)
+{
+    send(dest_rank, MessageType::REQUEST, request_key.counter);
+}
+
+void MPITransport::send_reply(int dest_rank, CSRequestKey request_key)
+{
+    send(dest_rank, MessageType::REPLY, request_key.counter);
+}
+
+Message MPITransport::receive_message()
+{
+    std::uint64_t counter;
+    MPI_Status status;
+    MPI_Recv(&counter, 1, MPI_UINT64_T, MPI_ANY_SOURCE, MPI_ANY_TAG,
+             _communicator, &status);
+    return Message(static_cast<MessageType>(status.MPI_TAG), counter, status.MPI_SOURCE);
+}
+
+void MPITransport::send(int dest_rank, MessageType type, std::uint64_t counter)
+{
+    // Keep each buffer alive and at a stable address until the send completes.
+    _pending_sends.push_back({counter, MPI_REQUEST_NULL});
+    auto& pending = _pending_sends.back();
+    MPI_Isend(&pending.counter, 1, MPI_UINT64_T, dest_rank, static_cast<int>(type),
+              _communicator, &pending.request);
+}
+
+void MPITransport::flush()
+{
+    for (auto& pending : _pending_sends) {
+        MPI_Wait(&pending.request, MPI_STATUS_IGNORE);
+    }
+    _pending_sends.clear();
+}
