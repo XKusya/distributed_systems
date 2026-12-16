@@ -89,9 +89,7 @@ main(int argc, char **argv)
     const int extra = (N - 2) % ranksize;
     startrow = 1 + myrank * base + std::min(myrank, extra);
     nrow = base + (myrank < extra);
-    block = argc > 3
-    ? std::stoi(argv[3])
-    : DEFAULT_BLOCK_SIZE;
+    block = argc > 3 ? std::stoi(argv[3]) : DEFAULT_BLOCK_SIZE;
 
     A.resize(nrow + 2, N);
     launch_gauss_seidel();
