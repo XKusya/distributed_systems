@@ -1,6 +1,7 @@
 /openmpi-*/
 /openmpi-*.tar.*
 /task1/main
+/task2/main
 /task2/var810_mpi
 /task2/var810_mpi_old
 /task2/var810_optimized

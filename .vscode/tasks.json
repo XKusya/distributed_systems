@@ -49,7 +49,7 @@
       "label": "Task 2: Собрать",
       "type": "process",
       "command": "docker",
-      "args": ["compose", "exec", "-T", "mpi", "make", "-C", "task2", "var810_mpi"],
+      "args": ["compose", "exec", "-T", "mpi", "make", "-C", "task2", "main"],
       "dependsOn": "Docker: Поднять контейнер",
       "group": "build",
       "problemMatcher": []
@@ -61,7 +61,7 @@
       "args": [
         "compose", "exec", "-T", "mpi",
         "mpirun", "--allow-run-as-root", "--oversubscribe", "-np", "4",
-        "./task2/var810_mpi", "4098", "10", "64"
+        "./task2/main", "4098", "10", "64"
       ],
       "dependsOn": "Docker: Поднять контейнер",
       "problemMatcher": []

@@ -27,7 +27,7 @@ docker compose exec -T mpi make -C task1
 docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 16 ./task1/main
 
 docker compose exec -T mpi make -C task2
-docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 4 ./task2/var810_mpi 4098 10 64
+docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 4 ./task2/main 4098 10 64
 ```
 
 В VS Code откройте корень репозитория и выберите **Ctrl+Shift+P → Tasks: Run Task**. Задачи **Task 1: Собрать и запустить** и **Task 2: Собрать и запустить** автоматически запускают сервис `mpi`. Для настройки IntelliSense выполните **Docker: Обновить заголовки MPI**.

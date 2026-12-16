@@ -6,6 +6,7 @@
         "${workspaceFolder}/.vscode/mpi-include",
         "${workspaceFolder}/task1/src",
         "${workspaceFolder}/task2/src",
+        "${workspaceFolder}/task2/orig",
         "${workspaceFolder}"
       ],
       "cppStandard": "c++11"

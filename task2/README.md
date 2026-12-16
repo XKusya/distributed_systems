@@ -21,6 +21,8 @@ TODO: найти картинку
 
 ## Сборка и запуск
 
+Основная программа [src/main.cpp](src/main.cpp) собирается вместе с [src/checkpoint.cpp](src/checkpoint.cpp) в `task2/main`. Команды ниже запускают [эталонную версию на C++](orig/var810_mpi.cpp) без контрольных точек. [Прежняя версия на C](orig/var810_mpi.c) сохранена для сравнения.
+
 ```bash
 docker compose exec -T mpi make -C task2
 docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 4 ./task2/var810_mpi 4098 10 64
@@ -47,12 +49,12 @@ docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 4 ./ta
 
 ## Контрольные точки MPI-IO
 
-[Версия с контрольными точками](src/var810_mpi_fl_a.cpp) использует все процессы из `MPI_COMM_WORLD`. Она поддерживает продолжение расчёта при повторном запуске. Резервные процессы и восстановление после гибели процесса внутри запуска пока не реализованы.
+[Версия с контрольными точками](src/main.cpp) использует все процессы из `MPI_COMM_WORLD`. Она поддерживает продолжение расчёта при повторном запуске. Резервные процессы и восстановление после гибели процесса внутри запуска пока не реализованы.
 
 ```bash
-docker compose exec -T mpi make -C task2 var810_mpi_fl_a
-docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 4 ./task2/var810_mpi_fl_a 35 20 5
-docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 3 ./task2/var810_mpi_fl_a 35 25 5 --resume
+docker compose exec -T mpi make -C task2 main
+docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 4 ./task2/main 35 20 5
+docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 3 ./task2/main 35 25 5 --resume
 ```
 
 Первый запуск начинает расчёт с нуля и сохраняет шаги 10 и 20. Второй ищет последнюю пригодную точку с тем же N до шага 25 включительно. Если загружен шаг 20, остаётся выполнить шаги 21–25. Лимит итераций и ширина блока берутся из текущей команды. При достигнутой точности расчёт сразу переходит к проверке. Время в CSV включает время из заголовка и текущий запуск. Для контрольного замера без файловых операций используйте `var810_mpi`.
