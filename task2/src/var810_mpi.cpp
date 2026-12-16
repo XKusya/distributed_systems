@@ -5,14 +5,66 @@
 #include <vector>
 #include <mpi.h>
 
-constexpr double maxeps = 1e-8;
+static const double maxeps = 1e-8;
+static const int DEFAULT_BLOCK_SIZE = 256;
+static const int MAX_PROCESSES = 20;
+
 enum Tag
 {
     OLD_ROW,
     NEW_BLOCK
 };
 
-std::vector<std::vector<double>> A;
+class Matrix
+{
+    // у векторов есть проблема с тем, что если сделать вложенный вектор,
+    // то i-ая строка-вектор необязательно будет идти перед i + 1
+    // поэтому, чтобы всё же использовать вектор, легче просто перегрузить []
+public:
+    Matrix() = default;
+
+    Matrix(int rows, int cols)
+    {
+        resize(rows, cols);
+    }
+
+    void
+    resize(int rows, int cols)
+    {
+        _data.resize(static_cast<std::size_t>(rows) * cols);
+        _rows = rows;
+        _cols = cols;
+    }
+
+    double *
+    operator[](int i)
+    {
+        return _data.data() + static_cast<std::size_t>(i) * _cols;
+    }
+
+    const double *
+    operator[](int i) const
+    {
+        return _data.data() + static_cast<std::size_t>(i) * _cols;
+    }
+
+    int
+    rows() const
+    {
+        return _rows;
+    }
+    int
+    cols() const
+    {
+        return _cols;
+    }
+private:
+    int _rows = 0;
+    int _cols = 0;
+    std::vector<double> _data;
+};
+
+Matrix A;
 double eps;
 int N, itmax, block;
 int myrank, ranksize;
@@ -37,9 +89,11 @@ main(int argc, char **argv)
     const int extra = (N - 2) % ranksize;
     startrow = 1 + myrank * base + std::min(myrank, extra);
     nrow = base + (myrank < extra);
-    block = argc > 3 ? std::stoi(argv[3]) : std::max(1, std::min(256, base / 4));
+    block = argc > 3
+    ? std::stoi(argv[3])
+    : DEFAULT_BLOCK_SIZE;
 
-    A.resize(nrow + 2, std::vector<double>(N));
+    A.resize(nrow + 2, N);
     launch_gauss_seidel();
 
     MPI_Finalize();

@@ -1,6 +1,11 @@
 /openmpi-*/
 /openmpi-*.tar.*
-/main
+/task1/main
+/task2/var810_mpi
+/task2/var810_mpi_old
+/task2/var810_optimized
+/task2/pres/
+*.o
 /.agents/
 /.aws/
 /.codex/

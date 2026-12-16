@@ -4,7 +4,8 @@
       "name": "Open MPI (Docker)",
       "includePath": [
         "${workspaceFolder}/.vscode/mpi-include",
-        "${workspaceFolder}/src",
+        "${workspaceFolder}/task1/src",
+        "${workspaceFolder}/task2/src",
         "${workspaceFolder}"
       ],
       "cppStandard": "c++11"

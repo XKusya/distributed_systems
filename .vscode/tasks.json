@@ -5,27 +5,26 @@
   },
   "tasks": [
     {
-      "label": "MPI: Поднять контейнер",
+      "label": "Docker: Поднять контейнер",
       "type": "process",
       "command": "docker",
       "args": ["compose", "up", "-d", "mpi"],
-      "hide": true,
       "problemMatcher": []
     },
     {
-      "label": "MPI: Обновить заголовки для IntelliSense",
+      "label": "Docker: Обновить заголовки MPI",
       "type": "process",
       "command": "docker",
       "args": ["compose", "cp", "mpi:/opt/ompi-ulfm/include/.", ".vscode/mpi-include"],
-      "dependsOn": "MPI: Поднять контейнер",
+      "dependsOn": "Docker: Поднять контейнер",
       "problemMatcher": []
     },
     {
-      "label": "MPI: Собрать проект",
+      "label": "Task 1: Собрать",
       "type": "process",
       "command": "docker",
-      "args": ["compose", "exec", "-T", "mpi", "make", "main"],
-      "dependsOn": "MPI: Поднять контейнер",
+      "args": ["compose", "exec", "-T", "mpi", "make", "-C", "task1", "main"],
+      "dependsOn": "Docker: Поднять контейнер",
       "group": {
         "kind": "build",
         "isDefault": true
@@ -33,17 +32,44 @@
       "problemMatcher": []
     },
     {
-      "label": "MPI: Запустить main (16 процессов)",
+      "label": "Task 1: Запустить",
       "type": "process",
       "command": "docker",
-      "args": ["compose", "exec", "-T", "mpi", "mpirun", "--allow-run-as-root", "--oversubscribe", "-np", "16", "./main"],
-      "dependsOn": "MPI: Поднять контейнер",
+      "args": ["compose", "exec", "-T", "mpi", "mpirun", "--allow-run-as-root", "--oversubscribe", "-np", "16", "./task1/main"],
+      "dependsOn": "Docker: Поднять контейнер",
       "problemMatcher": []
     },
     {
-      "label": "MPI: Собрать и запустить",
+      "label": "Task 1: Собрать и запустить",
       "dependsOrder": "sequence",
-      "dependsOn": ["MPI: Собрать проект", "MPI: Запустить main (16 процессов)"],
+      "dependsOn": ["Task 1: Собрать", "Task 1: Запустить"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Task 2: Собрать",
+      "type": "process",
+      "command": "docker",
+      "args": ["compose", "exec", "-T", "mpi", "make", "-C", "task2", "var810_mpi"],
+      "dependsOn": "Docker: Поднять контейнер",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Task 2: Запустить",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "compose", "exec", "-T", "mpi",
+        "mpirun", "--allow-run-as-root", "--oversubscribe", "-np", "4",
+        "./task2/var810_mpi", "4098", "10", "64"
+      ],
+      "dependsOn": "Docker: Поднять контейнер",
+      "problemMatcher": []
+    },
+    {
+      "label": "Task 2: Собрать и запустить",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Task 2: Собрать", "Task 2: Запустить"],
       "problemMatcher": []
     }
   ]
