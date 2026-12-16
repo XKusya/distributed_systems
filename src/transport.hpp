@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ricart.hpp"
+#include "protocol.hpp"
 
 #include <list>
 #include <mpi.h>
@@ -21,15 +21,14 @@ struct Message
 class MPITransport
 {
 public:
-    explicit MPITransport(MPI_Comm communicator);
+    MPITransport(MPI_Comm communicator);
     MPITransport(const MPITransport &) = delete;
     MPITransport &operator=(const MPITransport &) = delete;
 
     void send_request(int dest_rank, CSRequestKey request_key);
     void send_reply(int dest_rank);
-    Message receive_message(int source, MessageType type);
+    Message receive_message();
     void flush();
-
 private:
     struct PendingSend
     {

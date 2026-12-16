@@ -36,7 +36,7 @@
       "label": "MPI: Запустить main (16 процессов)",
       "type": "process",
       "command": "docker",
-      "args": ["compose", "exec", "-T", "mpi", "mpirun", "-np", "16", "--map-by", ":OVERSUBSCRIBE", "--with-ft", "ulfm", "--allow-run-as-root", "./main"],
+      "args": ["compose", "exec", "-T", "mpi", "mpirun", "--allow-run-as-root", "--oversubscribe", "-np", "16", "./main"],
       "dependsOn": "MPI: Поднять контейнер",
       "problemMatcher": []
     },

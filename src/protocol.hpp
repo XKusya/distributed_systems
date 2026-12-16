@@ -10,12 +10,14 @@ struct CSRequestKey
     std::uint64_t counter;
     int rank;
 
-    bool operator<(const CSRequestKey &other) const
+    bool
+    operator<(const CSRequestKey &other) const
     {
         return counter < other.counter || (counter == other.counter && rank < other.rank);
     }
 
-    bool operator==(const CSRequestKey &other) const
+    bool
+    operator==(const CSRequestKey &other) const
     {
         return counter == other.counter && rank == other.rank;
     }
@@ -27,25 +29,24 @@ enum class ReplyAction
     DEFER_REPLY
 };
 
-class RicartAgrawala
+class RAProtocol
 {
 public:
-    RicartAgrawala(int rank, int process_count);
+    RAProtocol(int rank, int process_count);
 
     CSRequestKey request_cs();
     ReplyAction on_request(CSRequestKey sender_key);
-    void on_reply(CSRequestKey sender_key);
+    void on_reply(int sender_rank);
     void enter_cs();
     std::vector<int> exit_cs(); // возвращает ранги процесов, которым нужно отправить REPLY
 
     // Геттеры
     std::uint64_t clock() const;
     bool can_enter_cs() const;
-    bool waiting_for_reply(CSRequestKey sender_key) const;
+    bool waiting_for_reply(int sender_rank) const;
     CSRequestKey request_key() const;
     const std::vector<bool> &waiting() const;
     const std::vector<bool> &deferred() const;
-
 private:
     enum class State
     {
