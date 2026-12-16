@@ -5,7 +5,7 @@
 | Задание | Что реализовано |
 |---|---|
 | [1. Рикарт — Агравала](task1/README.md) | Взаимное исключение для 16 MPI-процессов и пассивная проверка интервалов критических секций |
-| [2. Доработка MPI-программы](task2/README.md) | Метод Гаусса — Зейделя, вариант 810. Сравнение прежней НЕПРАВИЛЬНОЙ реализации на C с блочным конвейером на C++11 |
+| [2. Доработка MPI-программы](task2/README.md) | Метод Гаусса — Зейделя, вариант 810. Блочный конвейер на C++11, контрольные точки MPI-IO и резервные процессы ULFM |
 
 ## Окружение
 
@@ -27,7 +27,7 @@ docker compose exec -T mpi make -C task1
 docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 16 ./task1/main
 
 docker compose exec -T mpi make -C task2
-docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe -np 4 ./task2/main 4098 10 64
+docker compose exec -T mpi mpirun --allow-run-as-root --oversubscribe --with-ft ulfm --mca btl self,tcp --mca io romio341 -np 6 ./task2/main 4098 10 64 2
 ```
 
 В VS Code откройте корень репозитория и выберите **Ctrl+Shift+P → Tasks: Run Task**. Задачи **Task 1: Собрать и запустить** и **Task 2: Собрать и запустить** автоматически запускают сервис `mpi`. Для настройки IntelliSense выполните **Docker: Обновить заголовки MPI**.

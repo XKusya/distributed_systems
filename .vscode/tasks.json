@@ -60,8 +60,9 @@
       "command": "docker",
       "args": [
         "compose", "exec", "-T", "mpi",
-        "mpirun", "--allow-run-as-root", "--oversubscribe", "-np", "4",
-        "./task2/main", "4098", "10", "64"
+        "mpirun", "--allow-run-as-root", "--oversubscribe",
+        "--with-ft", "ulfm", "--mca", "btl", "self,tcp", "--mca", "io", "romio341", "-np", "6",
+        "./task2/main", "4098", "10", "64", "2"
       ],
       "dependsOn": "Docker: Поднять контейнер",
       "problemMatcher": []
@@ -70,6 +71,19 @@
       "label": "Task 2: Собрать и запустить",
       "dependsOrder": "sequence",
       "dependsOn": ["Task 2: Собрать", "Task 2: Запустить"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Task 2: Проверить два отказа",
+      "type": "process",
+      "command": "docker",
+      "args": [
+        "compose", "exec", "-T", "mpi",
+        "mpirun", "--allow-run-as-root", "--oversubscribe",
+        "--with-ft", "ulfm", "--mca", "btl", "self,tcp", "--mca", "io", "romio341", "-np", "6",
+        "./task2/main", "35", "40", "5", "2", "--fail", "2:17", "--fail", "1:35"
+      ],
+      "dependsOn": "Task 2: Собрать",
       "problemMatcher": []
     }
   ]
