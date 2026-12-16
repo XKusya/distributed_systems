@@ -9,3 +9,7 @@
 /.agents/
 /.aws/
 /.codex/
+
+/task2/var810_mpi_fl_a
+checkpoint_*.bin
+checkpoint_*.bin.tmp
