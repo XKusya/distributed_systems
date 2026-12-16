@@ -5,9 +5,10 @@
 #include <vector>
 #include <mpi.h>
 
+#include "checkpoint.hpp"
+
 static const double maxeps = 1e-8;
 static const int DEFAULT_BLOCK_SIZE = 256;
-static const int MAX_PROCESSES = 20;
 
 enum Tag
 {
@@ -70,7 +71,7 @@ int N, itmax, block;
 int myrank, ranksize;
 int startrow, nrow;
 
-void launch_gauss_seidel();
+void launch_gauss_seidel(bool resume);
 void init();
 void relax();
 double verify();
@@ -91,31 +92,39 @@ main(int argc, char **argv)
     nrow = base + (myrank < extra);
     block = argc > 3 ? std::stoi(argv[3]) : DEFAULT_BLOCK_SIZE;
 
+    const int max_rows = base + (extra > 0);
+    if (!checkpoint_fits(max_rows, N, myrank)) {
+        MPI_Finalize();
+        return 1;
+    }
+
     A.resize(nrow + 2, N);
-    launch_gauss_seidel();
+    launch_gauss_seidel(argc > 4 && std::string(argv[4]) == "--resume");
 
     MPI_Finalize();
     return 0;
 }
 
 void
-launch_gauss_seidel()
+launch_gauss_seidel(bool resume)
 {
     MPI_Barrier(MPI_COMM_WORLD);
     double start = MPI_Wtime();
-    init();
+    double elapsed = 0.0;
+    const CheckpointData data = { A[1], N, startrow, nrow, itmax, block, myrank };
+    int it = resume ? restore(data, eps, elapsed) : 0;
+    if (it == 0) {
+        init();
+    }
 
-    int it = 0;
-    while (it < itmax) {
+    while (it < itmax && (it == 0 || eps >= maxeps)) {
         relax();
         ++it;
-        if (eps < maxeps) {
-            break;
-        }
+        checkpoint(data, it, eps, elapsed + (MPI_Wtime() - start));
     }
 
     double S = verify();
-    double delta = MPI_Wtime() - start;
+    double delta = elapsed + (MPI_Wtime() - start);
     double seconds;
     MPI_Reduce(&delta, &seconds, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
     if (myrank == 0) {
@@ -127,6 +136,7 @@ void
 init()
 {
     for (int i = 1; i <= nrow; ++i) {
+        A[i][0] = A[i][N - 1] = 0.0;
         int gi = startrow + i - 1;
         for (int j = 1; j <= N - 2; ++j) {
             A[i][j] = 2.0 + gi + j;
@@ -160,7 +170,6 @@ relax()
             }
         }
 
-        // Пока сосед получает эту границу, можно вычислять следующий блок.
         MPI_Wait(&request, MPI_STATUS_IGNORE);
         MPI_Isend(&A[nrow][j0], count, MPI_DOUBLE, down, NEW_BLOCK, MPI_COMM_WORLD, &request);
         j0 += count;
