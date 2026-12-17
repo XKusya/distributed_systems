@@ -47,7 +47,7 @@
 #outline(title: [Содержание], depth: 2)
 
 #pagebreak()
-= Взаимное исключение. 20 Вариант, Алгоритм Рикарта — Агравалы
+= Взаимное исключение. 20 Вариант, Алгоритм Рикарта - Агравалы
 
 #include "task1/algorithm.typ"
 #include "task1/analysis.typ"

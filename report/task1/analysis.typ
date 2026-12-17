@@ -120,9 +120,9 @@ REQUEST и немедленные REPLY чередуются вследстви�
 До последнего выхода шина простаивает в следующие интервалы:
 
 #for row in idle {
-  [- #start(row)–#finish(row) (#duration(row) единиц).]
+  [- #start(row)-#finish(row) (#duration(row) единиц).]
 }
-- #last-message–#last-exit (#(last-exit - last-message) единиц).
+- #(last-message)-#last-exit (#(last-exit - last-message) единиц).
 
 Итоговая длительность выполнения в модели равна
 

@@ -2,7 +2,7 @@
 
 == Исходники
 
-=== `orig/var810_mpi.cpp`
+=== `orig/var810_mpi.cpp` (базовая версия)
 
 #raw(read("/task2/orig/var810_mpi.cpp"), lang: "cpp", block: true)
 
