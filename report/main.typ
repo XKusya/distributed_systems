@@ -1,9 +1,14 @@
-#set document(title: "Отчёт по практическому заданию", author: "Аскер Масумов")
-#set page(paper: "a4", margin: 2cm, numbering: "1")
-#set text(lang: "ru", size: 12pt)
-#set par(justify: true, first-line-indent: 1.25cm, spacing: 0.6em)
-#set heading(numbering: "1.")
-#set page(footer: context align(center)[#counter(page).display("1")])
+// Сборка из корня: typst compile --root . report/main.typ report/report.pdf
+#set document(title: "Отчёт по курсу «Распределённые системы»", author: "Аскер Масумов")
+#set page(paper: "a4", margin: (x: 18mm, y: 22mm), numbering: "1")
+#set text(font: "New Computer Modern", size: 12pt, lang: "ru")
+#set par(justify: true, leading: 0.65em)
+#set heading(numbering: "1.1")
+#show heading.where(level: 1): set text(size: 16pt)
+#show heading.where(level: 2): set text(size: 14pt)
+#show heading.where(level: 3): set text(size: 12pt)
+#show raw: set text(font: "DejaVu Sans Mono", size: 9pt)
+#set table(stroke: 0.5pt, inset: 5pt)
 
 #align(center)[
   #text(size: 14pt)[МГУ имени М. В. Ломоносова] \
@@ -11,7 +16,7 @@
 
   #v(3cm)
 
-  #text(size: 18pt, weight: "bold")[Отчёт по практическому заданию]
+  #text(size: 18pt, weight: "bold")[Отчёт по практическим заданиям]
 
   #v(0.5cm)
 
@@ -19,7 +24,11 @@
 
   #v(2cm)
 
-  Вариант: 810
+  Варианты: 
+  
+  1) 20 Ricart-Agrawala, S(16)
+  
+  2) 810
 ]
 
 #v(2cm)
@@ -35,36 +44,22 @@
 
 #pagebreak()
 
-= Цель работы
+#outline(title: [Содержание], depth: 2)
 
-Кратко укажите цель практического задания.
+#pagebreak()
+= Взаимное исключение. 20 Вариант, Алгоритм Рикарта — Агравалы
 
-= Задание
+#include "task1/algorithm.typ"
+#include "task1/analysis.typ"
+#include "task1/results.typ"
+#pagebreak()
+#include "task1/sources.typ"
 
-Перечислите, что требовалось реализовать или исследовать.
+#pagebreak()
+= Отказоустойчивая MPI-программа. Вариант 810
 
-= Реализация
-
-Опишите выбранный алгоритм и основные решения. Здесь можно вставить формулы, таблицы и рисунки.
-
-// Пример формулы:
-// $ epsilon = max_(i,j) |u_(i,j) - u_(i,j)^(k-1)| $
-
-// Пример рисунка (положите файл в report/images/):
-// #figure(image("images/result.png", width: 80%), caption: [Результат работы программы])
-
-= Результаты
-
-Приведите результаты запусков, измерения времени или сравнение вариантов.
-
-#table(
-  columns: (1fr, 1fr),
-  inset: 8pt,
-  stroke: 0.5pt,
-  [Запуск], [Результат],
-  [1], [Укажите результат],
-)
-
-= Вывод
-
-Кратко сформулируйте, что было сделано и к каким выводам вы пришли.
+#include "task2/algorithm.typ"
+#include "task2/recovery.typ"
+#include "task2/results.typ"
+#pagebreak()
+#include "task2/sources.typ"
